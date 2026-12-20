@@ -366,7 +366,9 @@ var Cat = (function () {
 
             let result = new Function('element', 'return ' + this.parsedExpressions[unparsedExpression]).call(this, element);
 
-            if(Array.isArray(result) || typeof result === 'object') { // Stringify objects and arrays
+            // Stringify objects and arrays. typeof null is 'object' too, but null stays null, or a
+            // data-if on an empty field would get the truthy text "null" and show the field.
+            if(Array.isArray(result) || (result !== null && typeof result === 'object')) {
                 return JSON.stringify(result)
             }
 
@@ -388,7 +390,7 @@ var Cat = (function () {
 
                 let escapedMatch = match.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 let regex = new RegExp(`{{.*?${escapedMatch}.*?}}`);
-                element.nodeValue = element.nodeValue.replace(regex, out);
+                element.nodeValue = element.nodeValue.replace(regex, out == null ? '' : out); // an empty field prints nothing, not "null"
             });
         }
 
@@ -816,7 +818,7 @@ var Cat = (function () {
 
             if(element.type === 'checkbox') {
                 if(element.hasAttribute('value')) {
-                    if(element.value === parsedExpression || parsedExpression.includes(element.value)) {
+                    if(element.value === parsedExpression || (parsedExpression != null && parsedExpression.includes(element.value))) {
                         element.checked = true;
                     } else {
                         element.checked = false;
